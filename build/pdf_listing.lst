@@ -1,0 +1,46 @@
+; rvasm listing — pdf_listing.s
+; .text  0x00010000 - 0x0001002C  (44 bytes)
+; .data  0x00010030 - 0x00010034  (4 bytes)
+; .bss   0x00010040 - 0x00010040  (0 bytes, 파일에 없음)
+; 이미지 크기 52 bytes, 0x00010000 에 로드
+
+ADDR      CODE         INSTRUCTION / DATA                 LINE  SOURCE
+----------------------------------------------------------------------------------------------------
+                                                             1  # pdf_listing.s — 과제 PDF '출력 형식' 페이지의 prog.lst 예시를 재현하는 소스
+                                                             2  # 기대 결과 (PDF):
+                                                             3  #   00010000 00040137  _start: li sp, _stack_top     00010018 00032383  loop: lw t2, 0(t1)
+                                                             4  #   00010004 00010113                                0001001C 00138393        addi t2, t2, 1
+                                                             5  #   00010008 FF2002B7          li t0, LEDR           00010020 00732023        sw t2, 0(t1)
+                                                             6  #   0001000C 00028293                                00010024 0072A023        sw t2, 0(t0)
+                                                             7  #   00010010 00000317          la t1, count          00010028 FF1FF06F        j loop
+                                                             8  #   00010014 02030313                                0001002C 00000000        (패딩)
+                                                             9  #                                                    00010030 00000000  count: .word 0
+                                                            10          .equ    LEDR, 0xFF200000
+                                                            11          .globl  _start
+                                                            12          .text
+00010000  00040137     lui sp, 0x40                         13  _start: li      sp, _stack_top
+00010004  00010113     addi sp, sp, 0
+00010008  FF2002B7     lui t0, 0xff200                      14          li      t0, LEDR
+0001000C  00028293     addi t0, t0, 0
+00010010  00000317     auipc t1, 0x0                        15          la      t1, count
+00010014  02030313     addi t1, t1, 32
+00010018  00032383     lw t2, 0(t1)                         16  loop:   lw      t2, 0(t1)
+0001001C  00138393     addi t2, t2, 1                       17          addi    t2, t2, 1
+00010020  00732023     sw t2, 0(t1)                         18          sw      t2, 0(t1)
+00010024  0072A023     sw t2, 0(t0)                         19          sw      t2, 0(t0)
+00010028  FF1FF06F     jal zero, 0x00010018                 20          j       loop
+0001002C               (패딩 4 바이트, 0)
+                                                            21          .data
+00010030  00 00 00 00                                       22  count:  .word   0
+
+SYMBOLS   (T/D/B = 라벨의 영역, = : .equ 상수, P : 미리 정의된 심볼, G : .globl)
+------------------------------------------------------------
+_start                   00010000  T G
+loop                     00010018  T
+count                    00010030  D
+LEDR                     FF200000  =
+TEXT_START               00010000  P
+_data_start              00010030  P
+_bss_end                 00010040  P
+_bss_start               00010040  P
+_stack_top               00040000  P

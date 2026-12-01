@@ -1,0 +1,50 @@
+; rvasm listing — pdf_switch_led.s
+; .text  0x00010000 - 0x00010040  (64 bytes)
+; .data  0x00010040 - 0x00010044  (4 bytes)
+; .bss   0x00010050 - 0x00010050  (0 bytes, 파일에 없음)
+; 이미지 크기 68 bytes, 0x00010000 에 로드
+
+ADDR      CODE         INSTRUCTION / DATA                 LINE  SOURCE
+----------------------------------------------------------------------------------------------------
+                                                             1  # pdf_switch_led.s — 과제 PDF 의 "예제: 스위치 → LED, 카운터 증가" (1차 목표)
+                                                             2  #  - .equ 상수를 li 의 즉시값으로 사용 (32비트 → lui+addi)
+                                                             3  #  - 미리 정의된 심볼 _stack_top
+                                                             4  #  - la 의 PC 상대 계산, call/ret/j 가상 명령
+                                                             5  #  - 전방 참조 (show 는 뒤에 정의됨)
+                                                             6  #  - text 뒤에 data 를 이어 붙인 배치
+                                                             7          .equ    LEDR, 0xFF200000
+                                                             8          .equ    SW,   0xFF200040
+                                                             9          .globl  _start
+                                                            10          .text
+00010000  00040137     lui sp, 0x40                         11  _start: li      sp, _stack_top
+00010004  00010113     addi sp, sp, 0
+00010008  FF200437     lui s0, 0xff200                      12          li      s0, SW
+0001000C  04040413     addi s0, s0, 64
+00010010  FF2004B7     lui s1, 0xff200                      13          li      s1, LEDR
+00010014  00048493     addi s1, s1, 0
+00010018  00000917     auipc s2, 0x0                        14          la      s2, count
+0001001C  02890913     addi s2, s2, 40
+00010020  00042503     lw a0, 0(s0)                         15  main:   lw      a0, 0(s0)            # 스위치
+00010024  014000EF     jal ra, 0x00010038                   16          call    show
+00010028  00092283     lw t0, 0(s2)                         17          lw      t0, 0(s2)
+0001002C  00128293     addi t0, t0, 1                       18          addi    t0, t0, 1
+00010030  00592023     sw t0, 0(s2)                         19          sw      t0, 0(s2)            # count++
+00010034  FEDFF06F     jal zero, 0x00010020                 20          j       main
+00010038  00A4A023     sw a0, 0(s1)                         21  show:   sw      a0, 0(s1)            # LED 출력
+0001003C  00008067     jalr zero, 0(ra)                     22          ret
+                                                            23          .data
+00010040  00 00 00 00                                       24  count:  .word   0
+
+SYMBOLS   (T/D/B = 라벨의 영역, = : .equ 상수, P : 미리 정의된 심볼, G : .globl)
+------------------------------------------------------------
+_start                   00010000  T G
+main                     00010020  T
+show                     00010038  T
+count                    00010040  D
+LEDR                     FF200000  =
+SW                       FF200040  =
+TEXT_START               00010000  P
+_data_start              00010040  P
+_bss_end                 00010050  P
+_bss_start               00010050  P
+_stack_top               00040000  P
